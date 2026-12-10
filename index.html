@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QuranBilim — Коран по словам</title>
+<meta property="og:title" content="QuranBilim — Коран по словам">
+<meta name="description" content="Весь Коран по словам: арабский текст, чтение аята с подсветкой каждого слова, пословный перевод и смысловой перевод на русский.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=7">
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<header class="top">
+  <a href="#" class="brand"><span class="mark" aria-hidden="true">۞</span> QuranBilim</a>
+  <nav class="tnav" id="tnav" hidden></nav>
+</header>
+
+<!-- Список сур -->
+<main id="home" class="view">
+  <a href="#names" class="names-cta">
+    <span class="nc-ar" lang="ar" dir="rtl">ٱلْأَسْمَاءُ ٱلْحُسْنَىٰ</span>
+    <span class="nc-t"><b>99 имён Аллаха</b><span>Каждое имя с переводом, транскрипцией и звучанием</span></span>
+    <span class="nc-go" aria-hidden="true">›</span>
+  </a>
+  <section class="hero">
+    <p class="ar-hero" lang="ar" dir="rtl">ٱقْرَأْ بِٱسْمِ رَبِّكَ ٱلَّذِى خَلَقَ</p>
+    <h1>Слушай аят и смотри, что значит каждое слово</h1>
+    <p class="lead">114 сур, 6236 аятов. Чтец читает, слово светится, а под ним его смысл по-русски.</p>
+    <label class="search"><span>Найти суру</span>
+      <input id="q" type="search" placeholder="Название или номер: «Ясин», 36…" autocomplete="off"></label>
+  </section>
+  <ol id="surahs" class="grid" aria-live="polite"><li class="loading">Загружаю список сур…</li></ol>
+</main>
+
+<!-- 99 имён -->
+<main id="names" class="view" hidden>
+  <section class="nhero">
+    <a href="#" class="icon nback" aria-label="На главную">‹</a>
+    <p class="ar-hero" lang="ar" dir="rtl">وَلِلَّهِ ٱلْأَسْمَاءُ ٱلْحُسْنَىٰ فَٱدْعُوهُ بِهَا</p>
+    <h1>99 имён Аллаха</h1>
+    <p class="lead">«У Аллаха самые прекрасные имена. Посему взывайте к Нему посредством них» (7:180). Нажми на имя, чтобы услышать его.</p>
+    <button id="namesAll" class="ghost big-ghost">▶ Слушать все подряд</button>
+  </section>
+  <ol class="ngrid" id="ngrid"></ol>
+</main>
+
+<!-- Чтение: текст сверху, живая сцена снизу, панель поверх сцены -->
+<main id="read" class="view reader" hidden>
+  <div class="rhead">
+    <div class="rtitle"><h2 id="sName"></h2><p class="snum"><span id="sMeta"></span> · <span id="vKey"></span></p></div>
+    <p class="sar" id="sAr" lang="ar" dir="rtl"></p>
+  </div>
+
+  <div class="screen">
+  <section class="textpane" id="textpane">
+    <div class="ayah-wrap"><p class="ayah" id="ayah" lang="ar" dir="rtl"></p><span class="beam" id="beam" aria-hidden="true"></span></div>
+    <p class="trl" id="trl"></p>
+    <span class="divider" aria-hidden="true"></span>
+    <p class="m-big" id="mBig">&nbsp;</p>
+  </section>
+  <p class="m-sub word-now" aria-live="polite"><span id="mAr" lang="ar" dir="rtl"></span><span id="mTr"></span></p>
+
+  <section class="stage" id="stage">
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <div class="ghost" id="ghost" lang="ar" aria-hidden="true"></div>
+    <p class="motif" id="motif"></p>
+    <p class="scrollhint" aria-hidden="true">Листай вниз: вся сура ↓</p>
+  </section>
+  </div>
+    <div class="dock">
+      <button id="toList" class="icon" aria-label="На главную"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></button>
+      <button id="prev" class="icon" aria-label="Предыдущий аят">‹</button>
+      <button id="play" class="play" aria-label="Слушать">▶</button>
+      <button id="next" class="icon" aria-label="Следующий аят">›</button>
+      <label class="sel"><span class="vh">Чтец</span><select id="reciter" aria-label="Чтец"></select></label>
+      <label class="sel"><span class="vh">Скорость</span><select id="rate" aria-label="Скорость">
+        <option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option></select></label>
+      <label class="chk" title="Читать дальше без остановки"><input type="checkbox" id="auto" checked><span>Дальше</span></label>
+    </div>
+
+  <section class="allv">
+    <h3 class="lh">Вся сура</h3>
+    <p class="note">Нажми на аят, чтобы слушать с него. Перевод смыслов: Эльмир Кулиев.</p>
+    <ol class="list" id="list"></ol>
+    <div class="pager"><button id="prevS" class="ghost">‹ Предыдущая сура</button><button id="nextS" class="ghost">Следующая сура ›</button></div>
+  </section>
+</main>
+
+<footer class="foot">Текст, аудио и перевод: quran.com (перевод смыслов Эльмира Кулиева).</footer>
+<audio id="aud" crossorigin="anonymous" preload="auto"></audio>
+<audio id="wordAud" crossorigin="anonymous"></audio>
+<script src="app.js?v=6"></script>
+</body>
+</html>
