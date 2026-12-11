@@ -588,7 +588,7 @@ function drawMotif(name, ts, alpha, prog){
   name = ALIAS[name] || name;
   if (!name || alpha <= 0) return;
   if (SOFT[name]) alpha *= .5;
-  const cx = FW / 2, cy = FH * .42, R = Math.min(FW * .34, FH * .3);
+  const cx = FW / 2, cy = FH * .6, R = Math.min(FW * .36, FH * .3);
   fc.save(); fc.globalAlpha = alpha; fc.strokeStyle = GOLD(.42 + lvl * .3); fc.lineJoin = fc.lineCap = 'round'; fc.shadowColor = GOLD(.9); fc.shadowBlur = 10 + lvl * 18;
   if (U[name]){ fc.translate(cx, cy); const s = R * (.94 + .06 * prog); fc.scale(s, s); fc.lineWidth = 1.6 / s; if (prog < 1) fc.setLineDash([prog * 6, 6]); U[name](ts); }
   else { fc.lineWidth = 1.1; if (prog < 1) fc.setLineDash([prog * 2400, 2400]); (DRAW[name] || DRAW.rosette)(ts, cx, cy, R); }
