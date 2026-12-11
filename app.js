@@ -304,6 +304,15 @@ $('tafClose').addEventListener('click', () => { $('tafSheet').hidden = true; });
 $('tafSheet').addEventListener('click', e => { if (e.target === $('tafSheet')) $('tafSheet').hidden = true; });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('tafSheet').hidden = true; });
 
+/* ---------- цвет фона ---------- */
+function setTheme(t){
+  if (t === 'night') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
+  store.set('qb-theme', t);
+  document.querySelectorAll('.sw').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
+}
+document.querySelectorAll('.sw').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.t)));
+setTheme(store.get('qb-theme', 'night'));
+
 /* ---------- 99 имён Аллаха ---------- */
 let NAMES = null, nIdx = -1, nAll = false;
 async function renderNames(){

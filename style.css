@@ -274,3 +274,50 @@ body.reading{overflow-y:auto;overflow-x:clip}
 .bms span{color:var(--mute);font-size:13px;margin-right:4px}
 .bms a{text-decoration:none}
 @media(max-width:600px){.mine{grid-template-columns:1fr}}
+
+/* v10: выбор фона — «Ночь» (по умолчанию), «Сумерки», «Светлая» */
+.themes{display:flex;gap:6px;align-items:center}
+.themes span{font-size:12.5px;color:var(--mute);margin-right:2px}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.25);padding:0;cursor:pointer;flex:none}
+.sw[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,195,114,.3)}
+.sw.night{background:radial-gradient(circle at 35% 30%,#2a3266,#05060f)}
+.sw.dusk{background:radial-gradient(circle at 35% 30%,#56609a,#252c55)}
+.sw.light{background:radial-gradient(circle at 35% 30%,#fffdf6,#e9dfc8)}
+.tnav{display:flex!important}
+.rhead .themes{grid-column:auto}
+.reader .rhead{grid-template-columns:minmax(0,1fr) auto auto}
+@media(max-width:640px){.themes span{display:none}.sw{width:26px;height:26px}}
+
+/* Сумерки: светлее, но тот же характер */
+html[data-theme=dusk] body{background:#1f2750}
+html[data-theme=dusk] #sky{opacity:.75}
+html[data-theme=dusk] .top,html[data-theme=dusk] .reader .rhead{background:rgba(31,39,80,.78)}
+html[data-theme=dusk] .textpane .ayah{color:rgba(246,247,252,.78)}
+html[data-theme=dusk] .rw{color:rgba(246,247,252,.5)}
+html[data-theme=dusk] .chip,html[data-theme=dusk] .hifz,html[data-theme=dusk] .dock{background:rgba(31,39,80,.6)}
+html[data-theme=dusk] .allv .list li{background:rgba(40,49,96,.75)}
+html[data-theme=dusk] .sheet-in{background:rgba(36,44,90,.98)!important}
+
+/* Светлая: тёплая бумага и тёмный текст */
+html[data-theme=light]{color-scheme:light;--bg:#f6f1e6;--bg2:#fffaf0;--ink:#1d2238;--mute:#5c6178;--gold:#9a7323;--gold2:#7a560e;--line:rgba(154,115,35,.28)}
+html[data-theme=light] body{background:#f6f1e6}
+html[data-theme=light] #sky{opacity:.14}
+html[data-theme=light] .reader .stage{opacity:.32;filter:blur(3px) saturate(.8)}
+html[data-theme=light] .top,html[data-theme=light] .reader .rhead{background:rgba(246,241,230,.88)}
+html[data-theme=light] .textpane .ayah,html[data-theme=light] .ayah{color:rgba(29,34,56,.82)}
+html[data-theme=light] .w.done{color:#1d2238}
+html[data-theme=light] .w.on{color:#8a5f00;text-shadow:0 0 14px rgba(214,160,40,.45)}
+html[data-theme=light] .rw{color:rgba(29,34,56,.45)}
+html[data-theme=light] .rw.lit{color:#1d2238}
+html[data-theme=light] .rw.now{color:#8a5f00;text-shadow:none;animation:none}
+html[data-theme=light] .tw.on,html[data-theme=light] .word-now #mAr,html[data-theme=light] .ar-hero,html[data-theme=light] .nar,html[data-theme=light] .nc-ar{color:#8a5f00;text-shadow:none}
+html[data-theme=light] .beam{box-shadow:0 0 10px 2px rgba(214,160,40,.35)}
+html[data-theme=light] .divider{box-shadow:none}
+html[data-theme=light] .icon,html[data-theme=light] .chip,html[data-theme=light] .hifz,html[data-theme=light] .dock{background:rgba(255,252,244,.82);border-color:rgba(154,115,35,.3);color:var(--ink)}
+html[data-theme=light] .dock .sel select,html[data-theme=light] .hifz select,html[data-theme=light] .search input{background:#fffaf0;color:var(--ink);border-color:var(--line)}
+html[data-theme=light] .dock .sel select option{background:#fffaf0}
+html[data-theme=light] .grid a,html[data-theme=light] .ncard,html[data-theme=light] .cont,html[data-theme=light] .streak,html[data-theme=light] .allv .list li{background:rgba(255,252,244,.9);border-color:rgba(154,115,35,.18)}
+html[data-theme=light] .names-cta{background:linear-gradient(120deg,rgba(214,170,80,.25),rgba(255,252,244,.9));box-shadow:none}
+html[data-theme=light] .sheet-in{background:#fffaf0!important}
+html[data-theme=light] .sw{border-color:rgba(29,34,56,.2)}
+html[data-theme=light] .play{color:#1a1405}

@@ -8,14 +8,15 @@
 <meta name="description" content="Весь Коран по словам: арабский текст, чтение аята с подсветкой каждого слова, пословный перевод и смысловой перевод на русский.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=9">
+<script>try{var t=localStorage.getItem('qb-theme');if(t&&t!=='night')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
 
 <header class="top">
   <a href="#" class="brand"><span class="mark" aria-hidden="true">۞</span> QuranBilim</a>
-  <nav class="tnav" id="tnav" hidden></nav>
+  <nav class="tnav" id="tnav"><div class="themes" role="group" aria-label="Цвет фона"><span>Фон</span><button class="sw night" data-t="night" aria-label="Ночь" title="Ночь"></button><button class="sw dusk" data-t="dusk" aria-label="Сумерки" title="Сумерки"></button><button class="sw light" data-t="light" aria-label="Светлая" title="Светлая"></button></div></nav>
 </header>
 
 <!-- Список сур -->
@@ -53,6 +54,7 @@
   <div class="rhead">
     <div class="rtitle"><h2 id="sName"></h2><p class="snum"><span id="sMeta"></span> · <span id="vKey"></span></p></div>
     <p class="sar" id="sAr" lang="ar" dir="rtl"></p>
+    <div class="themes" role="group" aria-label="Цвет фона"><span>Фон</span><button class="sw night" data-t="night" aria-label="Ночь" title="Ночь"></button><button class="sw dusk" data-t="dusk" aria-label="Сумерки" title="Сумерки"></button><button class="sw light" data-t="light" aria-label="Светлая" title="Светлая"></button></div>
   </div>
 
   <div class="screen">
@@ -110,6 +112,6 @@
 </div>
 <audio id="aud" crossorigin="anonymous" preload="auto"></audio>
 <audio id="wordAud" crossorigin="anonymous"></audio>
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>
