@@ -139,6 +139,7 @@ function setVerse(i){
   document.querySelectorAll('.list li').forEach(li => li.classList.toggle('cur', +li.dataset.i === i));
   history.replaceState(null, '', `#s-${S.ch}-${v.verse_number}`);
   fxVerse();
+  S.rep = 1; hifzSync(); applyHide(); bmSync(); jset('qb-last', {ch: S.ch, v: v.verse_number});
 }
 /* переход к аяту вручную: показываем и ставим запись на его начало */
 function seekVerse(i){
@@ -176,6 +177,7 @@ addEventListener('resize', () => placeBeam());
 function wordClick(e){
   const w = e.target.closest('.w,.tw'); if (!w) return;
   const k = +w.dataset.k, ws = words(S.verses[S.i]);
+  document.querySelectorAll(`[data-k="${k}"].hid`).forEach(el => el.classList.add('peek'));
   aud.pause(); setPlayIcon(false);
   setWord(k); showMeaning(k);
   if (ws[k].audio_url){ ensureCtx(); wAud.src = WORD_AUDIO + ws[k].audio_url; wAud.play().catch(() => {}); }
@@ -195,7 +197,7 @@ function ensureCtx(){
 }
 function play(){
   if (!aud.src) return;
-  ensureCtx(); wAud.pause();
+  ensureCtx(); wAud.pause(); markDay();
   const tm = S.timings[S.i];
   if (tm && (aud.currentTime * 1000 < tm.a - 300 || aud.currentTime * 1000 >= tm.b)) aud.currentTime = tm.a / 1000;
   aud.play().then(() => setPlayIcon(true)).catch(() => setPlayIcon(false));
@@ -211,10 +213,13 @@ function step(d){
   seekVerse(n);
 }
 aud.addEventListener('ended', () => {
+  if (S.hifz && S.rep < reps() && S.timings[S.i]){ S.rep++; hifzSync(); aud.currentTime = S.timings[S.i].a / 1000; aud.play(); return; }
   setWord(-1);
   if ($('auto').checked && S.ch < 114){ S.autoNext = true; location.hash = 's-' + (S.ch + 1); }
   else setPlayIcon(false);
 });
+aud.addEventListener('pause', () => setPlayIcon(false));
+aud.addEventListener('play', () => setPlayIcon(true));
 $('auto').checked = store.get('auto', '1') === '1';
 $('auto').addEventListener('change', e => store.set('auto', e.target.checked ? '1' : '0'));
 function track(){
@@ -222,6 +227,7 @@ function track(){
   const t = aud.currentTime * 1000;
   let vi = S.i;
   const cur = S.timings[vi];
+  if (cur && S.hifz && t >= cur.b - 40 && t < cur.b + 600 && S.rep < reps()){ S.rep++; hifzSync(); aud.currentTime = cur.a / 1000; setWord(-1); return; }
   if (!cur || t < cur.a - 50 || t >= cur.b){
     if (cur && t >= cur.b && !$('auto').checked){ aud.pause(); setPlayIcon(false); aud.currentTime = cur.b / 1000 - .01; setWord(-1); return; }
     vi = S.timings.findIndex(x => t >= x.a && t < x.b);
@@ -240,6 +246,64 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft') step(1);
   if (e.key === 'ArrowRight') step(-1);
 });
+/* ---------- закладки, «продолжить», серия дней ---------- */
+const jget = (k, d) => { try { return JSON.parse(store.get(k, '')) || d; } catch { return d; } };
+const jset = (k, v) => store.set(k, JSON.stringify(v));
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function markDay(){ const days = jget('qb-days', []); const t = today(); if (days[days.length - 1] !== t){ days.push(t); jset('qb-days', days.slice(-400)); } }
+function streak(){
+  const days = new Set(jget('qb-days', [])); let n = 0; const d = new Date();
+  if (!days.has(today())) d.setDate(d.getDate() - 1);
+  for (;;){ const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; if (!days.has(k)) break; n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+const bmList = () => jget('qb-bm', []);
+const vkey = () => S.verses[S.i]?.verse_key;
+function bmSync(){ const on = bmList().includes(vkey()); $('bmBtn').setAttribute('aria-pressed', on); $('bmBtn').textContent = on ? '★ В закладках' : '☆ В закладки';
+  const set = new Set(bmList()); document.querySelectorAll('.list li').forEach(li => li.classList.toggle('bm', set.has(S.verses[+li.dataset.i]?.verse_key))); }
+$('bmBtn').addEventListener('click', () => { const k = vkey(); if (!k) return; let l = bmList(); l = l.includes(k) ? l.filter(x => x !== k) : [k, ...l]; jset('qb-bm', l.slice(0, 200)); bmSync(); });
+const plural = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c;
+function renderMine(){
+  const last = jget('qb-last', null), bms = bmList(), st = streak(), box = $('mine');
+  if (!last && !bms.length && !st){ box.hidden = true; return; }
+  const c = last && S.chapters.find(x => x.id === last.ch);
+  box.innerHTML = (c ? `<a class="cont" href="#s-${c.id}-${last.v}"><span><small>Продолжить чтение</small><b>${esc(c.name_simple)}, аят ${last.v}</b></span><span class="nc-go">›</span></a>` : '') +
+    `<div class="streak"><small>Серия чтения</small><b>${st}</b> ${plural(st, 'день', 'дня', 'дней')} подряд</div>` +
+    (bms.length ? `<div class="bms"><span>Закладки:</span>${bms.slice(0, 30).map(k => { const [a, b] = k.split(':'); const ch = S.chapters.find(x => x.id === +a); return `<a class="chip" href="#s-${+a}-${+b}">${esc(ch ? ch.name_simple : a)} ${esc(k)}</a>`; }).join('')}</div>` : '');
+  box.hidden = false;
+}
+
+/* ---------- заучивание ---------- */
+S.hifz = false; S.rep = 1;
+const reps = () => +$('hReps').value;
+function hifzSync(){ $('hCount').textContent = `Повтор ${S.rep} из ${reps()}`; }
+function applyHide(){
+  const lvl = S.hifz ? +$('hHide').value : 0;
+  document.querySelectorAll('#ayah .w, #trl .tw').forEach(el => { const k = +el.dataset.k; el.classList.toggle('hid', lvl === 2 || (lvl === 1 && k % 2 === 1)); el.classList.remove('peek'); });
+}
+$('hifzBtn').addEventListener('click', () => { S.hifz = !S.hifz; $('hifzBtn').setAttribute('aria-pressed', S.hifz); $('hifzBar').hidden = !S.hifz; S.rep = 1; hifzSync(); applyHide(); store.set('qb-hifz', S.hifz ? '1' : '0'); });
+$('hReps').addEventListener('change', () => { store.set('qb-reps', $('hReps').value); hifzSync(); });
+$('hHide').addEventListener('change', () => { store.set('qb-hide', $('hHide').value); applyHide(); });
+$('hReps').value = store.get('qb-reps', '5'); $('hHide').value = store.get('qb-hide', '0');
+if (store.get('qb-hifz', '0') === '1'){ S.hifz = true; $('hifzBtn').setAttribute('aria-pressed', 'true'); $('hifzBar').hidden = false; }
+
+/* ---------- тафсир ас-Саади ---------- */
+const tafCache = {};
+$('tafBtn').addEventListener('click', async () => {
+  const k = vkey(); if (!k) return;
+  $('tafSheet').hidden = false; $('tafTitle').textContent = `Тафсир к аяту ${k}`; $('tafText').textContent = 'Загружаю…';
+  try {
+    if (!tafCache[k]){ const d = await getJSON(`${API}tafsirs/170/by_ayah/${k}`); tafCache[k] = d.tafsir; }
+    const t = tafCache[k], keys = Object.keys(t.verses || {});
+    if (keys.length > 1) $('tafTitle').textContent = `Тафсир к аятам ${keys[0]}–${keys[keys.length - 1].split(':')[1]}`;
+    const doc = new DOMParser().parseFromString(String(t.text || '').replace(/<\/p>|<br\s*\/?>/gi, '\n\n'), 'text/html');
+    $('tafText').textContent = (doc.body.textContent || '').replace(/\n{3,}/g, '\n\n').trim() || 'Для этого аята тафсира нет.';
+  } catch { $('tafText').textContent = 'Нет связи с quran.com. Попробуй ещё раз.'; }
+});
+$('tafClose').addEventListener('click', () => { $('tafSheet').hidden = true; });
+$('tafSheet').addEventListener('click', e => { if (e.target === $('tafSheet')) $('tafSheet').hidden = true; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('tafSheet').hidden = true; });
+
 /* ---------- 99 имён Аллаха ---------- */
 let NAMES = null, nIdx = -1, nAll = false;
 async function renderNames(){
@@ -627,7 +691,7 @@ function frame(ts){
 requestAnimationFrame(frame);
 
 /* ---------- маршруты ---------- */
-function show(v){ $('home').hidden = v !== 'home'; $('read').hidden = v !== 'read'; $('names').hidden = v !== 'names'; document.body.classList.toggle('reading', v === 'read'); }
+function show(v){ $('tafSheet').hidden = true; $('home').hidden = v !== 'home'; $('read').hidden = v !== 'read'; $('names').hidden = v !== 'names'; document.body.classList.toggle('reading', v === 'read'); }
 function route(){
   if (!S.chapters.length) return;
   if (location.hash === '#names'){ stop(); S.ch = 0; show('names'); renderNames(); document.title = '99 имён Аллаха — QuranBilim'; scrollTo(0, 0); return; }
@@ -636,7 +700,7 @@ function route(){
     const auto = S.autoNext; S.autoNext = false;
     loadSurah(+m[1], m[2] ? +m[2] - 1 : 0).then(() => { if (auto) play(); });
     if (!m[2]) scrollTo(0, 0);
-  } else { stop(); S.ch = 0; show('home'); document.title = 'QuranBilim — Коран по словам'; }
+  } else { stop(); S.ch = 0; show('home'); renderMine(); document.title = 'QuranBilim — Коран по словам'; }
 }
 addEventListener('hashchange', route);
 loadReciters();

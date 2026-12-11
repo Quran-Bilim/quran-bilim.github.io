@@ -8,7 +8,7 @@
 <meta name="description" content="Весь Коран по словам: арабский текст, чтение аята с подсветкой каждого слова, пословный перевод и смысловой перевод на русский.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -25,6 +25,7 @@
     <span class="nc-t"><b>99 имён Аллаха</b><span>Каждое имя с переводом, транскрипцией и звучанием</span></span>
     <span class="nc-go" aria-hidden="true">›</span>
   </a>
+  <section class="mine" id="mine" hidden></section>
   <section class="hero">
     <p class="ar-hero" lang="ar" dir="rtl">ٱقْرَأْ بِٱسْمِ رَبِّكَ ٱلَّذِى خَلَقَ</p>
     <h1>Слушай аят и смотри, что значит каждое слово</h1>
@@ -60,6 +61,16 @@
     <p class="trl" id="trl"></p>
     <span class="divider" aria-hidden="true"></span>
     <p class="m-big" id="mBig">&nbsp;</p>
+    <div class="acts">
+      <button class="chip" id="tafBtn">Тафсир</button>
+      <button class="chip" id="bmBtn" aria-pressed="false">☆ В закладки</button>
+      <button class="chip" id="hifzBtn" aria-pressed="false">Заучивать</button>
+    </div>
+    <div class="hifz" id="hifzBar" hidden>
+      <label>Повторять <select id="hReps"><option>3</option><option selected>5</option><option>10</option><option>20</option></select> раз</label>
+      <label>Скрыть слова <select id="hHide"><option value="0">нет</option><option value="1">часть</option><option value="2">все</option></select></label>
+      <span class="hcount" id="hCount">Повтор 1 из 5</span>
+    </div>
   </section>
   <p class="m-sub word-now" aria-live="polite"><span id="mAr" lang="ar" dir="rtl"></span><span id="mTr"></span></p>
 
@@ -90,8 +101,15 @@
 </main>
 
 <footer class="foot">Текст, аудио и перевод: quran.com (перевод смыслов Эльмира Кулиева).</footer>
+<div class="sheet" id="tafSheet" hidden>
+  <div class="sheet-in">
+    <div class="sheet-h"><h3 class="lh" id="tafTitle">Тафсир</h3><button id="tafClose" class="icon" aria-label="Закрыть">✕</button></div>
+    <p class="note">Тафсир ас-Саади, перевод на русский. Источник: quran.com.</p>
+    <div class="taf" id="tafText"></div>
+  </div>
+</div>
 <audio id="aud" crossorigin="anonymous" preload="auto"></audio>
 <audio id="wordAud" crossorigin="anonymous"></audio>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>
